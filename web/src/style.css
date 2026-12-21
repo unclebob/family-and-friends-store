@@ -17,12 +17,15 @@ button, input, select, textarea {
 
 button, .linkish {
   min-height: 3rem;
+  max-width: 100%;
   border-radius: 999px;
   border: 0;
   padding: 0.55rem 1.1rem;
   background: #7d3b32;
   color: #fffaf3;
   cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 button:disabled {

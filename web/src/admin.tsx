@@ -15,6 +15,7 @@ type Item = {
   description: string;
   priceCents: number | null;
   status: string;
+  assignedTo?: string | null;
   photos: { id: number; url: string }[];
   wishes: Wish[];
 };
@@ -235,7 +236,7 @@ function AdminItem({ item, topics, setMessage, refresh }: {
       <PhotoInput item={item} setMessage={setMessage} refresh={refresh} />
       <ActiveWishes item={item} setMessage={setMessage} refresh={refresh} />
       <MoveTopic itemId={item.id} topics={topics} say={setMessage} reload={refresh} />
-      <StatusButtons itemId={item.id} status={item.status} say={setMessage} reload={refresh} />
+      <StatusButtons itemId={item.id} status={item.status} recipient={recipientOf(item)} say={setMessage} reload={refresh} />
     </article>
   );
 }
@@ -299,6 +300,14 @@ function ActiveWishes({ item, setMessage, refresh }: {
 
 function isActive(wish: Wish): boolean {
   return wish.status === "active";
+}
+
+// The winning wish stays "accepted" after the item is staged or delivered.
+function recipientOf(item: Item): Wish | { email: string } | undefined {
+  const winner = item.wishes.find((wish) => wish.status === "accepted");
+  if (winner) return winner;
+  if (item.assignedTo) return { email: item.assignedTo };
+  return undefined;
 }
 
 function WishRow({ item, wish, setMessage, refresh }: {
