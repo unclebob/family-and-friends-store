@@ -70,26 +70,28 @@ function WishTable({ wishes, say, reload }: { wishes: WishRow[] | null; say: (me
   if (wishes == null) return <p>Loading…</p>;
   if (wishes.length === 0) return <p className="muted">No wishes match.</p>;
   return (
-    <table>
-      <thead>
-        <tr><th>Wisher</th><th>Email</th><th>Item</th><th>Topic</th><th>Status</th><th>Kind</th><th>Wished (CT)</th><th>Accepted (CT)</th><th></th></tr>
-      </thead>
-      <tbody>
-        {wishes.map((wish) => (
-          <tr key={wish.id}>
-            <td>{wish.name}</td>
-            <td>{wish.email}</td>
-            <td><a href={`/admin#item-${wish.itemId}`}>{wish.itemTitle}</a></td>
-            <td>{wish.topicName}</td>
-            <td>{statusText(wish)}</td>
-            <td>{wish.kind}</td>
-            <td>{shortTime(wish.createdAt)}</td>
-            <td>{shortTime(wish.acceptedAt)}</td>
-            <td><WishButtons wish={wish} say={say} reload={reload} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Wisher</th><th>Email</th><th>Item</th><th>Topic</th><th>Status</th><th>Kind</th><th>Wished (CT)</th><th>Accepted (CT)</th><th></th></tr>
+        </thead>
+        <tbody>
+          {wishes.map((wish) => (
+            <tr key={wish.id}>
+              <td>{wish.name}</td>
+              <td>{wish.email}</td>
+              <td><a href={`/admin#item-${wish.itemId}`}>{wish.itemTitle}</a></td>
+              <td>{wish.topicName}</td>
+              <td>{statusText(wish)}</td>
+              <td>{wish.kind}</td>
+              <td>{shortTime(wish.createdAt)}</td>
+              <td>{shortTime(wish.acceptedAt)}</td>
+              <td><WishButtons wish={wish} say={say} reload={reload} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
