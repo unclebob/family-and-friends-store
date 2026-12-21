@@ -96,7 +96,7 @@ function WishTable({ wishes, say, reload }: { wishes: WishRow[] | null; say: (me
 // An active wish on an open item can be accepted or cancelled; an accepted
 // wish moves through staged and delivered.
 function WishButtons({ wish, say, reload }: { wish: WishRow; say: (message: string) => void; reload: () => Promise<void> }) {
-  if (!openWish(wish)) return <StatusButtons itemId={wish.itemId} status={wish.status} say={say} reload={reload} />;
+  if (!openWish(wish)) return <StatusButtons itemId={wish.itemId} status={wish.status} recipient={wish} say={say} reload={reload} />;
   const prompt = `Accept ${wish.itemTitle} for ${wish.name}? Anyone else who wished for it will get an apology.`;
   return (
     <>
