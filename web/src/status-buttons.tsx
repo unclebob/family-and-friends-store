@@ -49,7 +49,13 @@ function namedAction(prefix: string, recipient: Recipient | null | undefined, fa
 }
 
 function recipientLabel(recipient: Recipient | null | undefined): string {
-  const name = recipient?.name?.trim() ?? "";
+  if (!recipient) return "";
+  const name = trimmed(recipient.name);
   if (name) return name;
-  return recipient?.email?.trim() ?? "";
+  return trimmed(recipient.email);
+}
+
+function trimmed(value: string | null | undefined): string {
+  if (!value) return "";
+  return value.trim();
 }
