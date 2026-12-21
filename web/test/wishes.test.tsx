@@ -21,7 +21,7 @@ test("lists every wish with wisher, item, topic, status and Central times", asyn
   await screen.findByText("Fran Friend");
   expect(cells()).toEqual([
     ["Fran Friend", "fran@example.com", "Brass pin", "Jewelry", "active", "now", "2026-10-20 11:00", "", ""],
-    ["Ada Family", "ada@example.com", "Brass pin", "Jewelry", "accepted", "someday", "2026-10-20 10:00", "2026-10-20 20:02", "Stage"],
+    ["Ada Family", "ada@example.com", "Brass pin", "Jewelry", "accepted", "someday", "2026-10-20 10:00", "2026-10-20 20:02", "Stage for Ada Family"],
   ]);
   expect(screen.getAllByText("Brass pin").map((a) => a.getAttribute("href"))).toEqual(["/admin#item-4", "/admin#item-4"]);
   expect(screen.getByText("Download CSV").getAttribute("href")).toBe("/api/admin/wishes.csv?status=&sort=created");
@@ -126,11 +126,11 @@ test("Stage, Deliver, Unstage, and Undeliver move an accepted wish through deliv
     "POST /api/admin/items/7/status": { body: { ok: true, status: "staged" } },
   });
   render(<AllWishes />);
-  fireEvent.click(await screen.findByText("Stage"));
+  fireEvent.click(await screen.findByText("Stage for Ada Family"));
   expect(await screen.findByText("Marked staged.")).toBeTruthy();
   expect(server.sent("POST", "/api/admin/items/4/status")[0].body).toEqual({ status: "staged" });
 
-  fireEvent.click(screen.getByText("Deliver"));
+  fireEvent.click(screen.getByText("Deliver to Ada Family"));
   expect(await screen.findByText("Marked delivered.")).toBeTruthy();
   expect(server.sent("POST", "/api/admin/items/6/status")[0].body).toEqual({ status: "delivered" });
 
@@ -141,4 +141,18 @@ test("Stage, Deliver, Unstage, and Undeliver move an accepted wish through deliv
   fireEvent.click(screen.getByText("Undeliver"));
   expect(await screen.findByText("Marked staged.")).toBeTruthy();
   expect(server.sent("POST", "/api/admin/items/7/status")[0].body).toEqual({ status: "staged" });
+});
+
+test("Stage and Deliver on the wish list name the recipient, or the email when the name is blank", async () => {
+  const unnamed = { ...done, id: 37, itemId: 8, itemTitle: "Lamp", name: "", email: "dee@example.com" };
+  const stagedUnnamed = { ...unnamed, id: 38, itemId: 9, itemTitle: "Bowl", itemStatus: "staged", status: "staged" };
+  fakeServer({
+    "GET /api/admin/wishes?status=&sort=created": { body: { wishes: [done, unnamed, stagedUnnamed] } },
+  });
+  render(<AllWishes />);
+  expect(await screen.findByText("Stage for Ada Family")).toBeTruthy();
+  expect(screen.getByText("Stage for dee@example.com")).toBeTruthy();
+  expect(screen.getByText("Deliver to dee@example.com")).toBeTruthy();
+  expect(screen.queryByText("Stage")).toBeNull();
+  expect(screen.queryByText(/undefined/)).toBeNull();
 });

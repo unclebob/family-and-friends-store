@@ -308,6 +308,62 @@ test("admin cards for accepted, staged, and delivered items show status buttons 
   expect(server.sent("POST", "/api/admin/items/9/status")[0].body).toEqual({ status: "staged" });
 });
 
+const winner = { id: 21, email: "ada@example.com", name: "Ada Family", status: "accepted" };
+const claimed = { ...vase, wishes: [winner, { ...cy, status: "declined" }] };
+
+test("Stage and Deliver name the accepted recipient on the admin card", async () => {
+  const staged = { ...claimed, id: 8, title: "Mug", status: "staged" };
+  serve({}, [claimed, staged]);
+  render(<Admin />);
+  expect(await screen.findByText("Stage for Ada Family")).toBeTruthy();
+  expect(screen.getByText("Deliver to Ada Family")).toBeTruthy();
+  expect(screen.queryByText("Stage")).toBeNull();
+  expect(screen.queryByText("Deliver")).toBeNull();
+});
+
+test("Stage and Deliver fall back to the recipient email when the name is blank", async () => {
+  const unnamed = { ...winner, name: "  " };
+  serve({}, [
+    { ...claimed, wishes: [unnamed] },
+    { ...claimed, id: 8, title: "Mug", status: "staged", wishes: [unnamed] },
+  ]);
+  render(<Admin />);
+  expect(await screen.findByText("Stage for ada@example.com")).toBeTruthy();
+  expect(screen.getByText("Deliver to ada@example.com")).toBeTruthy();
+});
+
+test("Stage and Deliver use assignedTo when the accepted wish is missing", async () => {
+  serve({}, [
+    { ...vase, assignedTo: "bea@example.com" },
+    { ...vase, id: 8, title: "Mug", status: "staged", assignedTo: "bea@example.com" },
+  ]);
+  render(<Admin />);
+  expect(await screen.findByText("Stage for bea@example.com")).toBeTruthy();
+  expect(screen.getByText("Deliver to bea@example.com")).toBeTruthy();
+});
+
+test("Stage and Deliver stay unlabeled when the item has no recipient", async () => {
+  serve({}, [vase, { ...vase, id: 8, title: "Mug", status: "staged", assignedTo: null }]);
+  render(<Admin />);
+  expect(await screen.findByText("Stage")).toBeTruthy();
+  expect(screen.getByText("Deliver")).toBeTruthy();
+  expect(screen.queryByText(/undefined/)).toBeNull();
+  expect(screen.queryByText(/Stage for\s*$/)).toBeNull();
+  expect(screen.queryByText(/Deliver to\s*$/)).toBeNull();
+});
+
+test("a long recipient name stays on the Stage and Deliver buttons", async () => {
+  const longName = "Alexandria Montgomery-Worthington of the North Hall";
+  const named = { ...winner, name: longName };
+  serve({}, [
+    { ...claimed, wishes: [named] },
+    { ...claimed, id: 8, title: "Mug", status: "staged", wishes: [named] },
+  ]);
+  render(<Admin />);
+  expect(await screen.findByText(`Stage for ${longName}`)).toBeTruthy();
+  expect(screen.getByText(`Deliver to ${longName}`)).toBeTruthy();
+});
+
 test("each card lets an admin move the item to another topic, hides Move to when no other topic exists, and reports errors", async () => {
   const moreTopics = [...topics, { id: 5, slug: "books", name: "Books" }];
   const server = serve(
